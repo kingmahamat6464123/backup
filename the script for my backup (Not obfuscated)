@@ -5,13 +5,13 @@ local UserInputService = game:GetService("UserInputService")
 local localPlayer = Players.LocalPlayer
 local theme = {
 	-- Minimal graphite palette with a soft mint accent.
-	Panel = Color3.fromRGB(15, 19, 26),
-	Surface = Color3.fromRGB(25, 32, 42),
-	Track = Color3.fromRGB(42, 53, 67),
-	Accent = Color3.fromRGB(111, 220, 190),
-	AccentActive = Color3.fromRGB(34, 65, 61),
-	Text = Color3.fromRGB(242, 246, 250),
-	Muted = Color3.fromRGB(151, 164, 180),
+	Panel = Color3.fromRGB(13, 17, 23),
+	Surface = Color3.fromRGB(23, 29, 38),
+	Track = Color3.fromRGB(39, 48, 60),
+	Accent = Color3.fromRGB(126, 224, 196),
+	AccentActive = Color3.fromRGB(30, 55, 51),
+	Text = Color3.fromRGB(240, 245, 248),
+	Muted = Color3.fromRGB(143, 157, 173),
 	Trigger = Color3.fromRGB(255, 210, 105),
 	Skeleton = Color3.fromRGB(111, 220, 190),
 }
@@ -76,20 +76,28 @@ triggerFOVStroke.Parent = triggerFOVCircle
 
 local panel = Instance.new("Frame")
 panel.Name = "Panel"
-panel.Size = UDim2.fromOffset(330, 420)
+panel.Size = UDim2.fromOffset(330, 430)
 panel.Position = UDim2.fromOffset(20, 100)
 panel.BackgroundColor3 = theme.Panel
 panel.BorderSizePixel = 0
 panel.Parent = screenGui
 
 local panelCorner = Instance.new("UICorner")
-panelCorner.CornerRadius = UDim.new(0, 13)
+panelCorner.CornerRadius = UDim.new(0, 16)
 panelCorner.Parent = panel
+
+local panelGradient = Instance.new("UIGradient")
+panelGradient.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(18, 23, 31)),
+	ColorSequenceKeypoint.new(1, theme.Panel),
+})
+panelGradient.Rotation = 90
+panelGradient.Parent = panel
 
 local panelStroke = Instance.new("UIStroke")
 panelStroke.Color = theme.Track
 panelStroke.Thickness = 1
-panelStroke.Transparency = 0.58
+panelStroke.Transparency = 0.72
 panelStroke.Parent = panel
 
 local headerAccent = Instance.new("Frame")
@@ -103,20 +111,20 @@ local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -108, 0, 30)
 title.Position = UDim2.fromOffset(20, 4)
 title.BackgroundTransparency = 1
-title.Text = "Admin Panel"
+title.Text = "MR. CLEAN"
 title.TextColor3 = theme.Text
 title.Font = Enum.Font.GothamBold
-title.TextSize = 17
+title.TextSize = 16
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.Active = true
 title.Parent = panel
 
 local statusBadge = Instance.new("TextLabel")
-statusBadge.Size = UDim2.fromOffset(58, 20)
-statusBadge.Position = UDim2.new(1, -70, 0, 8)
+statusBadge.Size = UDim2.fromOffset(62, 20)
+statusBadge.Position = UDim2.new(1, -74, 0, 8)
 statusBadge.BackgroundColor3 = theme.Surface
 statusBadge.BorderSizePixel = 0
-statusBadge.Text = "LOCAL"
+statusBadge.Text = "STUDIO"
 statusBadge.TextColor3 = theme.Accent
 statusBadge.Font = Enum.Font.GothamBold
 statusBadge.TextSize = 10
@@ -262,8 +270,8 @@ end)
 local function createPage(name)
 	local page = Instance.new("Frame")
 	page.Name = name
-	page.Position = UDim2.fromOffset(0, 68)
-	page.Size = UDim2.new(1, 0, 1, -68)
+	page.Position = UDim2.fromOffset(0, 106)
+	page.Size = UDim2.new(1, 0, 1, -106)
 	page.BackgroundTransparency = 1
 	page.Visible = false
 	page.Parent = panel
@@ -277,49 +285,60 @@ local triggerPage = createPage("TriggerPage")
 local movementPage = createPage("MovementPage")
 local settingsPage = createPage("SettingsPage")
 
--- A shared tab rail keeps the navigation aligned and visually grouped.
+-- Two-row navigation grid: evenly sized tabs with clear labels and spacing.
 local tabBar = Instance.new("Frame")
 tabBar.Name = "TabBar"
-tabBar.Size = UDim2.new(1, -16, 0, 32)
-tabBar.Position = UDim2.fromOffset(8, 35)
+tabBar.Size = UDim2.new(1, -20, 0, 60)
+tabBar.Position = UDim2.fromOffset(10, 38)
 tabBar.BackgroundColor3 = theme.Surface
 tabBar.BorderSizePixel = 0
 tabBar.Parent = panel
 local tabBarCorner = Instance.new("UICorner")
-tabBarCorner.CornerRadius = UDim.new(0, 9)
+tabBarCorner.CornerRadius = UDim.new(0, 11)
 tabBarCorner.Parent = tabBar
 
-local function createTabButton(name, positionX)
+local tabBarStroke = Instance.new("UIStroke")
+tabBarStroke.Color = theme.Track
+tabBarStroke.Thickness = 1
+tabBarStroke.Transparency = 0.55
+tabBarStroke.Parent = tabBar
+
+local function createTabButton(name, positionX, positionY)
 	local button = Instance.new("TextButton")
 	button.Name = name .. "Tab"
-	button.Size = UDim2.fromOffset(46, 26)
-	button.Position = UDim2.fromOffset(positionX, 3)
-	button.BackgroundColor3 = theme.Surface
+	button.Size = UDim2.fromOffset(98, 24)
+	button.Position = UDim2.fromOffset(positionX, positionY)
+	button.BackgroundColor3 = theme.Panel
 	button.BorderSizePixel = 0
 	button.Text = name
 	button.TextColor3 = theme.Muted
 	button.Font = Enum.Font.GothamSemibold
-	button.TextSize = 10
-	button.AutoButtonColor = true
+	button.TextSize = 9
+	button.AutoButtonColor = false
 	button.Parent = tabBar
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 8)
+	corner.CornerRadius = UDim.new(0, 7)
 	corner.Parent = button
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = theme.Track
+	stroke.Thickness = 1
+	stroke.Transparency = 0.7
+	stroke.Parent = button
 	return button
 end
 
-local espTabButton = createTabButton("ESP", 4)
-local aimTabButton = createTabButton("AIM", 56)
-local triggerTabButton = createTabButton("TRIG", 108)
-local movementTabButton = createTabButton("MOVE", 160)
-local settingsTabButton = createTabButton("SET", 212)
-local teleportTabButton = createTabButton("TP", 264)
+local espTabButton = createTabButton("ESP", 4, 5)
+local aimTabButton = createTabButton("AIM", 106, 5)
+local triggerTabButton = createTabButton("TRIGGER", 208, 5)
+local movementTabButton = createTabButton("MOVE", 4, 32)
+local settingsTabButton = createTabButton("SETTINGS", 106, 32)
+local teleportTabButton = createTabButton("TELEPORT", 208, 32)
 
 local function createToggleButton(name, positionY, parent)
 	local button = Instance.new("TextButton")
 	button.Name = name:gsub("%s", "") .. "Button"
 	button.Text = name
-	button.Size = UDim2.new(1, -20, 0, 38)
+	button.Size = UDim2.new(1, -20, 0, 36)
 	button.Position = UDim2.fromOffset(10, positionY)
 	button.BackgroundColor3 = theme.Surface
 	button.BorderSizePixel = 0
@@ -328,7 +347,7 @@ local function createToggleButton(name, positionY, parent)
 	button.TextSize = 14
 	button.Parent = parent
 	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 6)
+	corner.CornerRadius = UDim.new(0, 9)
 	corner.Parent = button
 	return button
 end
@@ -346,7 +365,7 @@ local function createValueSlider(name, positionY, parent, minimum, maximum, step
 	label.BackgroundTransparency = 1
 	label.TextColor3 = theme.Muted
 	label.Font = Enum.Font.GothamSemibold
-	label.TextSize = 13
+	label.TextSize = 12
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.Parent = container
 
@@ -358,12 +377,18 @@ local function createValueSlider(name, positionY, parent, minimum, maximum, step
 	track.BackgroundColor3 = theme.Track
 	track.BorderSizePixel = 0
 	track.Parent = container
+	local trackCorner = Instance.new("UICorner")
+	trackCorner.CornerRadius = UDim.new(1, 0)
+	trackCorner.Parent = track
 
 	local fill = Instance.new("Frame")
 	fill.Size = UDim2.new(0, 0, 1, 0)
 	fill.BackgroundColor3 = theme.Accent
 	fill.BorderSizePixel = 0
 	fill.Parent = track
+	local fillCorner = Instance.new("UICorner")
+	fillCorner.CornerRadius = UDim.new(1, 0)
+	fillCorner.Parent = fill
 
 	local knob = Instance.new("Frame")
 	knob.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -1277,8 +1302,13 @@ local function showPage(pageName)
 	}
 	for _, state in ipairs(tabStates) do
 		local selected = pageName == state.page
-		state.button.BackgroundColor3 = selected and theme.AccentActive or theme.Surface
+		state.button.BackgroundColor3 = selected and theme.AccentActive or theme.Panel
 		state.button.TextColor3 = selected and theme.Accent or theme.Muted
+		local outline = state.button:FindFirstChildOfClass("UIStroke")
+		if outline then
+			outline.Color = selected and theme.Accent or theme.Track
+			outline.Transparency = selected and 0.25 or 0.7
+		end
 	end
 end
 
@@ -2131,12 +2161,12 @@ for _, object in ipairs(panel:GetDescendants()) do
 			corner = Instance.new("UICorner")
 			corner.Parent = object
 		end
-		corner.CornerRadius = UDim.new(0, 8)
+		corner.CornerRadius = UDim.new(0, 9)
 		if not object:FindFirstChildOfClass("UIStroke") then
 			local outline = Instance.new("UIStroke")
 			outline.Color = theme.Track
 			outline.Thickness = 1
-			outline.Transparency = 0.68
+			outline.Transparency = 0.82
 			outline.Parent = object
 		end
 	elseif object:IsA("TextLabel") then
@@ -2144,9 +2174,9 @@ for _, object in ipairs(panel:GetDescendants()) do
 			object.Font = Enum.Font.Gotham
 		end
 	elseif object:IsA("ScrollingFrame") then
-		object.ScrollBarThickness = 3
+		object.ScrollBarThickness = 2
 		object.ScrollBarImageColor3 = theme.Accent
-		object.ScrollBarImageTransparency = 0.25
+		object.ScrollBarImageTransparency = 0.38
 	end
 end
 
